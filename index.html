@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StryK — Strike When You're Free.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --amber: #F5A623;
+    --charcoal: #2A2A2A;
+    --white: #FFFFFF;
+    --dark-bg: #0E0E0E;
+    --card-bg: #181818;
+    --border: rgba(245,166,35,0.12);
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body {
+    background-color: var(--dark-bg);
+    background-image:
+      linear-gradient(rgba(245,166,35,0.045) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(245,166,35,0.045) 1px, transparent 1px);
+    background-size: 48px 48px;
+    color:var(--white); font-family:'Plus Jakarta Sans',sans-serif; overflow-x:hidden;
+  }
+
+  /* Live dot */
+  .live-dot { width:7px; height:7px; background:#22c55e; border-radius:50%; position:relative; flex-shrink:0; display:inline-block; }
+  .live-dot::after { content:''; position:absolute; inset:-3px; border-radius:50%; background:rgba(34,197,94,0.3); animation:livePulse 1.8s ease-in-out infinite; }
+  @keyframes livePulse { 0%,100%{transform:scale(1);opacity:1} 50%{transform:scale(1.9);opacity:0} }
+
+  /* NAV */
+  nav { position:fixed; top:0; left:0; right:0; z-index:100; padding:18px 48px; display:flex; justify-content:space-between; align-items:center; background:rgba(14,14,14,0.92); backdrop-filter:blur(16px); border-bottom:1px solid var(--border); }
+  .nav-logo img { height:42px; object-fit:contain; }
+  .nav-badge { display:flex; align-items:center; gap:8px; background:rgba(245,166,35,0.08); border:1px solid rgba(245,166,35,0.25); color:var(--amber); padding:7px 16px; border-radius:100px; font-size:11px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; white-space:nowrap; }
+
+  @media(max-width:600px){
+    nav { padding:12px 16px; }
+    .nav-logo img { height:28px; }
+    .nav-badge { font-size:10px; padding:6px 12px; gap:6px; }
+  }
+
+  /* TICKER */
+  .ticker-wrap { position:absolute; top:78px; left:0; right:0; overflow:hidden; padding:9px 0; background:rgba(245,166,35,0.04); border-top:1px solid var(--border); border-bottom:1px solid var(--border); }
+  .ticker { display:flex; white-space:nowrap; animation:ticker 28s linear infinite; }
+  .ticker span { font-size:10px; font-weight:700; letter-spacing:0.14em; text-transform:uppercase; color:var(--amber); opacity:0.5; padding:0 28px; }
+  .ticker span.dot { opacity:0.2; padding:0 6px; }
+  @keyframes ticker { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+
+  /* HERO */
+  .hero { min-height:100vh; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; padding:150px 24px 80px; position:relative; overflow:hidden; }
+  .blob-1 { position:absolute; width:700px; height:700px; background:radial-gradient(circle,rgba(245,166,35,0.09) 0%,transparent 70%); top:-150px; left:-200px; border-radius:50%; animation:blob 9s ease-in-out infinite; }
+  .blob-2 { position:absolute; width:500px; height:500px; background:radial-gradient(circle,rgba(245,166,35,0.06) 0%,transparent 70%); bottom:-80px; right:-100px; border-radius:50%; animation:blob 11s ease-in-out infinite reverse; }
+  @keyframes blob { 0%,100%{transform:translate(0,0) scale(1)} 50%{transform:translate(24px,-24px) scale(1.04)} }
+
+  .hero-content { position:relative; z-index:2; max-width:840px; }
+
+  .hero-logo { margin-bottom:16px; animation:fadeUp 0.6s 0.1s ease both; }
+  .hero-logo img { height:88px; object-fit:contain; }
+
+  /* COMING SOON — below logo */
+  .coming-soon-row { display:flex; align-items:center; justify-content:center; gap:12px; margin-bottom:24px; animation:fadeUp 0.6s 0.22s ease both; }
+  .cs-line { width:36px; height:1px; background:rgba(245,166,35,0.28); }
+  .cs-text { display:flex; align-items:center; gap:8px; font-size:11px; font-weight:700; letter-spacing:0.18em; text-transform:uppercase; color:rgba(255,255,255,0.38); }
+
+  .hero-headline { font-family:'Plus Jakarta Sans',sans-serif; font-size:clamp(34px,5.5vw,68px); font-weight:800; line-height:1.08; color:var(--white); margin-bottom:20px; animation:fadeUp 0.6s 0.34s ease both; }
+  .hero-headline em { font-style:normal; color:var(--amber); position:relative; }
+  .hero-headline em::after { content:''; position:absolute; bottom:0; left:0; right:0; height:3px; background:var(--amber); border-radius:2px; transform:scaleX(0); transform-origin:left; animation:lineReveal 0.5s 1s ease forwards; }
+  @keyframes lineReveal { to{transform:scaleX(1)} }
+
+  .hero-sub { font-size:16px; line-height:1.75; color:rgba(255,255,255,0.42); font-weight:400; max-width:520px; margin:0 auto 32px; animation:fadeUp 0.6s 0.44s ease both; }
+
+  /* OFFER BADGE */
+  .offer-badge { display:inline-flex; align-items:center; gap:14px; background:linear-gradient(135deg,rgba(245,166,35,0.11),rgba(245,166,35,0.03)); border:1px solid rgba(245,166,35,0.28); border-radius:14px; padding:14px 22px; margin-bottom:32px; animation:fadeUp 0.6s 0.5s ease both; }
+  .offer-icon { width:36px; height:36px; background:rgba(245,166,35,0.14); border-radius:10px; display:flex; align-items:center; justify-content:center; }
+  .offer-icon svg { width:18px; height:18px; }
+  .offer-text strong { display:block; font-size:13px; font-weight:800; color:var(--amber); }
+  .offer-text span { font-size:12px; color:rgba(255,255,255,0.38); }
+
+  /* FORM */
+  .signup-section { width:100%; max-width:540px; margin:0 auto 24px; animation:fadeUp 0.6s 0.56s ease both; }
+  .role-tabs { display:flex; gap:6px; background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.07); border-radius:12px; padding:5px; margin-bottom:12px; }
+  .role-tab { flex:1; padding:9px 8px; border:none; background:transparent; color:rgba(255,255,255,0.32); font-family:'Plus Jakarta Sans',sans-serif; font-size:11px; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; border-radius:8px; cursor:none; transition:all 0.2s; }
+  .role-tab.active { background:var(--amber); color:var(--charcoal); }
+
+  .form-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px; }
+  .form-input { width:100%; padding:13px 16px; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08); border-radius:10px; color:var(--white); font-family:'Plus Jakarta Sans',sans-serif; font-size:13px; outline:none; transition:border-color 0.2s; }
+  .form-input::placeholder { color:rgba(255,255,255,0.2); }
+  .form-input:focus { border-color:rgba(245,166,35,0.45); }
+  .form-input.error { border-color:rgba(255,80,80,0.55); }
+
+  .btn-primary { width:100%; padding:13px; background:var(--amber); color:var(--charcoal); font-family:'Plus Jakarta Sans',sans-serif; font-weight:800; font-size:13px; letter-spacing:0.06em; text-transform:uppercase; border:none; border-radius:10px; cursor:none; transition:all 0.2s; }
+  .btn-primary:hover { transform:translateY(-1px); box-shadow:0 8px 28px rgba(245,166,35,0.28); }
+  .btn-primary:disabled { opacity:0.6; transform:none; }
+
+  .form-note { margin-top:8px; font-size:11px; color:rgba(255,255,255,0.22); text-align:center; font-weight:500; }
+  .form-note strong { color:var(--amber); }
+
+  .success-msg { display:none; background:rgba(34,197,94,0.08); border:1px solid rgba(34,197,94,0.22); border-radius:10px; padding:14px 18px; text-align:center; font-size:13px; font-weight:600; color:#22c55e; line-height:1.6; }
+
+  /* STATS */
+  .stats-bar { display:flex; background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.06); border-radius:14px; overflow:hidden; max-width:380px; margin:14px auto 0; animation:fadeUp 0.6s 0.65s ease both; }
+  .stat { flex:1; text-align:center; padding:14px 10px; border-right:1px solid rgba(255,255,255,0.06); }
+  .stat:last-child { border-right:none; }
+  .stat-num { font-family:'Bebas Neue',sans-serif; font-size:28px; color:var(--white); line-height:1; }
+  .stat-num span { color:var(--amber); }
+  .stat-label { font-size:9px; color:rgba(255,255,255,0.28); text-transform:uppercase; letter-spacing:0.1em; margin-top:3px; font-weight:700; }
+
+  @keyframes fadeUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+
+  /* SECTIONS */
+  .section-wrap { max-width:1100px; margin:0 auto; padding:80px 48px; }
+  .section-label { font-size:10px; font-weight:800; letter-spacing:0.18em; text-transform:uppercase; color:var(--amber); margin-bottom:14px; }
+  .section-title { font-size:clamp(26px,3.5vw,44px); font-weight:800; line-height:1.1; margin-bottom:14px; }
+  .section-sub { font-size:15px; color:rgba(255,255,255,0.38); max-width:460px; line-height:1.75; }
+
+  /* WHO */
+  .who-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-top:48px; }
+  .who-card { background:var(--card-bg); border:1px solid rgba(255,255,255,0.05); border-radius:18px; padding:32px 26px; transition:border-color 0.3s,transform 0.3s; position:relative; overflow:hidden; }
+  .who-card:hover { border-color:rgba(245,166,35,0.22); transform:translateY(-3px); }
+  .who-card::before { content:''; position:absolute; top:0; left:0; right:0; height:2px; background:linear-gradient(90deg,transparent,var(--amber),transparent); opacity:0; transition:opacity 0.3s; }
+  .who-card:hover::before { opacity:1; }
+  .who-icon { width:44px; height:44px; background:rgba(245,166,35,0.08); border-radius:12px; display:flex; align-items:center; justify-content:center; margin-bottom:18px; }
+  .who-icon svg { width:20px; height:20px; fill:var(--amber); }
+  .who-card h3 { font-size:17px; font-weight:800; margin-bottom:10px; }
+  .who-card p { font-size:13px; color:rgba(255,255,255,0.38); line-height:1.75; }
+  .who-tag { display:inline-block; margin-top:14px; padding:4px 12px; background:rgba(245,166,35,0.06); border:1px solid rgba(245,166,35,0.18); border-radius:100px; font-size:10px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; color:var(--amber); }
+
+  /* OFFER CARD */
+  .offer-card { background:linear-gradient(135deg,rgba(245,166,35,0.08) 0%,rgba(245,166,35,0.02) 100%); border:1px solid rgba(245,166,35,0.18); border-radius:24px; padding:52px; display:grid; grid-template-columns:1fr 1fr; gap:52px; align-items:center; }
+  .offer-card h2 { font-size:clamp(22px,3vw,38px); font-weight:800; line-height:1.1; margin-bottom:16px; }
+  .offer-card h2 span { color:var(--amber); }
+  .offer-card > div > p { font-size:15px; color:rgba(255,255,255,0.38); line-height:1.75; margin-bottom:28px; }
+  .pills { display:flex; flex-wrap:wrap; gap:8px; }
+  .pill { display:flex; align-items:center; gap:6px; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.07); padding:7px 13px; border-radius:100px; font-size:12px; color:rgba(255,255,255,0.55); font-weight:500; }
+  .pill .chk { color:var(--amber); font-weight:900; font-size:11px; }
+
+  .timeline { display:flex; flex-direction:column; }
+  .tl-item { display:flex; gap:18px; align-items:flex-start; padding:18px 0; border-bottom:1px solid rgba(255,255,255,0.05); }
+  .tl-item:last-child { border-bottom:none; }
+  .tl-num { font-family:'Bebas Neue',sans-serif; font-size:26px; color:var(--amber); min-width:32px; line-height:1.1; }
+  .tl-content h4 { font-size:14px; font-weight:700; margin-bottom:3px; }
+  .tl-content p { font-size:12px; color:rgba(255,255,255,0.32); line-height:1.65; }
+
+  /* HOW */
+  .steps-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:2px; margin-top:48px; background:rgba(255,255,255,0.05); border-radius:18px; overflow:hidden; }
+  .step { background:var(--card-bg); padding:32px 24px; transition:background 0.25s; }
+  .step:hover { background:#1f1f1f; }
+  .step-num { font-family:'Bebas Neue',sans-serif; font-size:48px; color:rgba(245,166,35,0.12); line-height:1; margin-bottom:14px; }
+  .step h3 { font-size:15px; font-weight:800; margin-bottom:8px; }
+  .step p { font-size:12px; color:rgba(255,255,255,0.34); line-height:1.7; }
+
+  /* FOOTER */
+  .footer-cta { text-align:center; padding:80px 48px; border-top:1px solid rgba(255,255,255,0.05); position:relative; overflow:hidden; }
+  .footer-cta::before { content:''; position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:500px; height:500px; background:radial-gradient(circle,rgba(245,166,35,0.06) 0%,transparent 70%); border-radius:50%; }
+  .footer-inner { position:relative; z-index:1; }
+  .footer-logo img { height:52px; margin-bottom:20px; }
+  .footer-cta h2 { font-size:clamp(24px,3.5vw,48px); font-weight:800; margin-bottom:12px; }
+  .footer-cta > .footer-inner > p { font-size:15px; color:rgba(255,255,255,0.38); margin-bottom:32px; }
+  .footer-form { display:flex; gap:8px; max-width:400px; margin:0 auto 10px; }
+  .footer-bottom { margin-top:52px; padding-top:28px; border-top:1px solid rgba(255,255,255,0.05); display:flex; justify-content:space-between; align-items:center; max-width:1100px; margin:52px auto 0; }
+  .footer-bottom p { font-size:11px; color:rgba(255,255,255,0.15); }
+  .footer-tagline { font-size:11px; font-weight:700; color:rgba(245,166,35,0.38); letter-spacing:0.12em; }
+
+  .reveal { opacity:0; transform:translateY(28px); transition:opacity 0.7s ease,transform 0.7s ease; }
+  .reveal.visible { opacity:1; transform:translateY(0); }
+
+  /* FEEDBACK */
+  .feedback-card { background:var(--card-bg); border:1px solid rgba(255,255,255,0.06); border-radius:24px; padding:52px; display:grid; grid-template-columns:1fr 1.4fr; gap:52px; align-items:start; }
+  .feedback-stat { display:flex; align-items:center; margin-top:24px; font-size:12px; font-weight:600; color:rgba(255,255,255,0.35); letter-spacing:0.04em; }
+  .feedback-right { display:flex; flex-direction:column; gap:18px; }
+  .fb-q { display:flex; flex-direction:column; gap:8px; }
+  .fb-label { font-size:12px; font-weight:700; color:rgba(255,255,255,0.5); letter-spacing:0.04em; }
+  .fb-options { display:flex; flex-wrap:wrap; gap:7px; }
+  .fb-opt { padding:7px 14px; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08); border-radius:100px; color:rgba(255,255,255,0.45); font-family:'Plus Jakarta Sans',sans-serif; font-size:12px; font-weight:600; cursor:none; transition:all 0.2s; }
+  .fb-opt:hover { border-color:rgba(245,166,35,0.3); color:rgba(255,255,255,0.7); }
+  .fb-opt.selected { background:rgba(245,166,35,0.12); border-color:var(--amber); color:var(--amber); }
+  .fb-textarea { resize:none; font-size:13px; line-height:1.6; }
+
+  /* CONTACT */
+  .contact-card { background:linear-gradient(135deg,rgba(245,166,35,0.07),rgba(245,166,35,0.02)); border:1px solid rgba(245,166,35,0.16); border-radius:20px; padding:40px 48px; display:grid; grid-template-columns:1fr 1fr; gap:40px; align-items:center; }
+  .contact-right { display:flex; flex-direction:column; gap:20px; align-items:flex-start; }
+  .contact-info-row { display:flex; align-items:center; gap:14px; }
+  .contact-icon { width:40px; height:40px; background:rgba(245,166,35,0.1); border-radius:10px; display:flex; align-items:center; justify-content:center; color:var(--amber); flex-shrink:0; }
+  .contact-icon svg { width:18px; height:18px; }
+  .contact-btn { width:auto; padding:12px 24px; text-decoration:none; display:inline-block; border-radius:10px; }
+
+  /* BUILT BY */
+  .built-by { font-size:12px; color:rgba(255,255,255,0.2); text-align:center; max-width:420px; line-height:1.6; }
+  .built-by span { color:rgba(245,166,35,0.6); font-weight:700; }
+
+  @media(max-width:900px){
+    nav{padding:14px 20px;}
+    .section-wrap{padding:56px 20px;}
+    .who-grid{grid-template-columns:1fr;}
+    .steps-grid{grid-template-columns:1fr 1fr;}
+    .offer-card{grid-template-columns:1fr;padding:32px 24px;gap:32px;}
+    .feedback-card{grid-template-columns:1fr;padding:32px 24px;gap:28px;}
+    .contact-card{grid-template-columns:1fr;padding:32px 24px;gap:24px;}
+    .footer-cta{padding:56px 20px;}
+    .footer-bottom{flex-direction:column;gap:10px;text-align:center;}
+    .form-grid{grid-template-columns:1fr;}
+  }
+  @media(max-width:600px){
+    .steps-grid{grid-template-columns:1fr;}
+    .hero-logo img{height:64px;}
+    .footer-form{flex-direction:column;}
+  }
+</style>
+</head>
+<body>
+
+<!-- Hidden iframe for Google Form silent submit -->
+<iframe name="hidden_iframe" style="display:none;"></iframe>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo"><img src="stryk_logo_tagline__1_.png" alt="StryK"></div>
+  <div class="nav-badge"><div class="live-dot"></div> Pre-Beta Access Open</div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="blob-1"></div>
+  <div class="blob-2"></div>
+
+  <div class="ticker-wrap">
+    <div class="ticker">
+      <span>Freelancers</span><span class="dot">◆</span><span>Brands</span><span class="dot">◆</span><span>YouTubers</span><span class="dot">◆</span><span>College Students</span><span class="dot">◆</span><span>Creators</span><span class="dot">◆</span><span>Strike When You're Free</span><span class="dot">◆</span><span>Same Day Payment</span><span class="dot">◆</span><span>Instant Task Booking</span><span class="dot">◆</span><span>150+ Influencers Onboarded</span><span class="dot">◆</span>
+      <span>Freelancers</span><span class="dot">◆</span><span>Brands</span><span class="dot">◆</span><span>YouTubers</span><span class="dot">◆</span><span>College Students</span><span class="dot">◆</span><span>Creators</span><span class="dot">◆</span><span>Strike When You're Free</span><span class="dot">◆</span><span>Same Day Payment</span><span class="dot">◆</span><span>Instant Task Booking</span><span class="dot">◆</span><span>150+ Influencers Onboarded</span><span class="dot">◆</span>
+    </div>
+  </div>
+
+  <div class="hero-content">
+
+    <!-- Logo first -->
+    <div class="hero-logo">
+      <img src="stryk_logo_tagline__1_.png" alt="StryK">
+    </div>
+
+    <!-- Coming soon below logo with green live dot -->
+    <div class="coming-soon-row">
+      <div class="cs-line"></div>
+      <div class="cs-text"><div class="live-dot"></div> Something big is launching soon</div>
+      <div class="cs-line"></div>
+    </div>
+
+    <h1 class="hero-headline">India's fastest<br><em>micro-task</em> platform<br>is almost here.</h1>
+
+    <p class="hero-sub">Book a task, complete it, get paid — all in the same day. No waiting. No fake clients. No delays. Just open StryK and strike.</p>
+
+    <div class="offer-badge">
+      <div class="offer-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#F5A623" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
+      </div>
+      <div class="offer-text">
+        <strong>Early Access — 6 Months Free</strong>
+        <span>Zero platform charges for pre-beta members. No credit card needed.</span>
+      </div>
+    </div>
+
+    <!-- SIGNUP -->
+    <div class="signup-section">
+      <div class="role-tabs">
+        <button class="role-tab active" onclick="setRole(this,'Freelancer')">Freelancer</button>
+        <button class="role-tab" onclick="setRole(this,'Brand / Client')">Brand / Client</button>
+        <button class="role-tab" onclick="setRole(this,'Creator')">Creator</button>
+      </div>
+      <div id="signupForm">
+        <div class="form-grid">
+          <input class="form-input" type="text"  id="nameInput"  placeholder="Full name" autocomplete="off">
+          <input class="form-input" type="tel"   id="phoneInput" placeholder="WhatsApp number" autocomplete="off">
+        </div>
+        <input class="form-input" type="email" id="emailInput" placeholder="Email address" autocomplete="off" style="width:100%;margin-bottom:8px">
+        <button class="btn-primary" id="submitBtn" onclick="handleSignup()">Book Early Access</button>
+      </div>
+      <div class="success-msg" id="successMsg"></div>
+      <p class="form-note">Joining as: <strong id="roleDisplay">Freelancer</strong> &nbsp;·&nbsp; 6 months free &nbsp;·&nbsp; No spam ever</p>
+    </div>
+
+    <div class="stats-bar">
+      <div class="stat"><div class="stat-num"><span id="c1">0</span>+</div><div class="stat-label">Early Signups</div></div>
+      <div class="stat"><div class="stat-num"><span id="c2">0</span>+</div><div class="stat-label">Influencers</div></div>
+      <div class="stat"><div class="stat-num"><span id="c3">0</span>m</div><div class="stat-label">To First Task</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- WHO IS IT FOR -->
+<div class="section-wrap reveal">
+  <p class="section-label">Who is StryK for</p>
+  <h2 class="section-title">Built for three kinds of people.</h2>
+  <p class="section-sub">Whether you have free time to earn, work that needs doing, or an audience to grow — StryK is your platform.</p>
+  <div class="who-grid">
+    <div class="who-card">
+      <div class="who-icon"><svg viewBox="0 0 24 24"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg></div>
+      <h3>College Students & Freelancers</h3>
+      <p>Have 2–3 free hours between classes? Pick up a task, complete it, get paid same day. No portfolio needed to start.</p>
+      <div class="who-tag">Earn in free hours</div>
+    </div>
+    <div class="who-card">
+      <div class="who-icon"><svg viewBox="0 0 24 24"><path d="M17 10.5V7a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h12a1 1 0 001-1v-3.5l4 4v-11l-4 4z"/></svg></div>
+      <h3>YouTubers & Creators</h3>
+      <p>Need a thumbnail, reel edit, or script — today? Post on StryK and get it done within hours by verified, rated talent.</p>
+      <div class="who-tag">Get work done fast</div>
+    </div>
+    <div class="who-card">
+      <div class="who-icon"><svg viewBox="0 0 24 24"><path d="M12 7V3H2v18h20V7H12zM6 19H4v-2h2v2zm0-4H4v-2h2v2zm0-4H4V9h2v2zm0-4H4V5h2v2zm4 12H8v-2h2v2zm0-4H8v-2h2v2zm0-4H8V9h2v2zm0-4H8V5h2v2zm10 12h-8v-2h2v-2h-2v-2h2v-2h-2V9h8v10zm-2-8h-2v2h2v-2zm0 4h-2v2h2v-2z"/></svg></div>
+      <h3>Brands & Small Businesses</h3>
+      <p>Quick design, social content, data tasks — posted, matched, and delivered same day. Pay only when satisfied.</p>
+      <div class="who-tag">Hire without friction</div>
+    </div>
+  </div>
+</div>
+
+<!-- OFFER SECTION -->
+<div class="section-wrap reveal" style="padding-top:0">
+  <div class="offer-card">
+    <div>
+      <p class="section-label">Pre-Beta Offer</p>
+      <h2>First <span>6 months</span> completely free. No catches.</h2>
+      <p>Join the pre-beta and lock in zero platform charges for your first 6 months. Early believers always win.</p>
+      <div class="pills">
+        <div class="pill"><span class="chk">✓</span> Zero commission (6 months)</div>
+        <div class="pill"><span class="chk">✓</span> No credit card required</div>
+        <div class="pill"><span class="chk">✓</span> Founding member badge</div>
+        <div class="pill"><span class="chk">✓</span> Priority in beta matching</div>
+        <div class="pill"><span class="chk">✓</span> Direct access to founders</div>
+      </div>
+    </div>
+    <div class="timeline">
+      <div class="tl-item"><div class="tl-num">01</div><div class="tl-content"><h4>Register Early Access</h4><p>Fill your name, phone, and email above. Takes 30 seconds.</p></div></div>
+      <div class="tl-item"><div class="tl-num">02</div><div class="tl-content"><h4>We Reach Out Before Launch</h4><p>Personal onboarding — not a generic email blast.</p></div></div>
+      <div class="tl-item"><div class="tl-num">03</div><div class="tl-content"><h4>Launch Day — You're In First</h4><p>Early members get first access, priority matching, 6 months free.</p></div></div>
+      <div class="tl-item"><div class="tl-num">04</div><div class="tl-content"><h4>Strike & Earn From Day 1</h4><p>Post tasks, complete them, get paid same day.</p></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- HOW IT WORKS -->
+<div class="section-wrap reveal" style="padding-top:0">
+  <p class="section-label">How it works</p>
+  <h2 class="section-title">From booking to payment in under 3 hours.</h2>
+  <div class="steps-grid">
+    <div class="step"><div class="step-num">01</div><h3>Post or Pick a Task</h3><p>Client posts a structured task. Freelancer picks based on category, skill, and time available.</p></div>
+    <div class="step"><div class="step-num">02</div><h3>10-Min Clarity Window</h3><p>A quick structured session eliminates confusion before work begins. One revision max.</p></div>
+    <div class="step"><div class="step-num">03</div><h3>Execute & Submit</h3><p>Freelancer completes the task step by step. Platform tracks progress and deadline.</p></div>
+    <div class="step"><div class="step-num">04</div><h3>Get Paid Instantly</h3><p>Client approves, payment releases from escrow immediately — same day, directly to your account.</p></div>
+  </div>
+</div>
+
+<!-- FEEDBACK SECTION -->
+<div class="section-wrap reveal" style="padding-top:0">
+  <div class="feedback-card">
+    <div class="feedback-left">
+      <p class="section-label">Share Your Thoughts</p>
+      <h2 class="section-title" style="font-size:clamp(22px,3vw,36px);margin-bottom:10px">We're building this<br>for <span style="color:var(--amber)">you.</span></h2>
+      <p style="font-size:14px;color:rgba(255,255,255,0.38);line-height:1.75;max-width:320px">Your feedback shapes StryK before it launches. Tell us what matters to you — we read every single response.</p>
+      <div class="feedback-stat">
+        <div class="live-dot" style="margin-right:8px"></div>
+        <span>Actively collecting feedback</span>
+      </div>
+    </div>
+    <div class="feedback-right" id="feedbackFormWrap">
+      <div class="fb-q">
+        <label class="fb-label">01 — How did you hear about StryK?</label>
+        <div class="fb-options" id="q1">
+          <button class="fb-opt" onclick="selectOpt(this,'q1')">Instagram</button>
+          <button class="fb-opt" onclick="selectOpt(this,'q1')">LinkedIn</button>
+          <button class="fb-opt" onclick="selectOpt(this,'q1')">Friend / Word of mouth</button>
+          <button class="fb-opt" onclick="selectOpt(this,'q1')">Other</button>
+        </div>
+      </div>
+      <div class="fb-q">
+        <label class="fb-label">02 — Which role fits you best?</label>
+        <div class="fb-options" id="q2">
+          <button class="fb-opt" onclick="selectOpt(this,'q2')">Freelancer</button>
+          <button class="fb-opt" onclick="selectOpt(this,'q2')">Brand / Client</button>
+          <button class="fb-opt" onclick="selectOpt(this,'q2')">Creator / YouTuber</button>
+        </div>
+      </div>
+      <div class="fb-q">
+        <label class="fb-label">03 — Biggest frustration with current platforms? <span style="opacity:0.4;font-weight:400">(select all that apply)</span></label>
+        <div class="fb-options" id="q4">
+          <button class="fb-opt" onclick="toggleOpt(this)">Slow payment</button>
+          <button class="fb-opt" onclick="toggleOpt(this)">Fake clients</button>
+          <button class="fb-opt" onclick="toggleOpt(this)">Too much competition</button>
+          <button class="fb-opt" onclick="toggleOpt(this)">Long onboarding</button>
+        </div>
+      </div>
+      <div class="fb-q">
+        <label class="fb-label">04 — Any suggestions for us? <span style="opacity:0.4;font-weight:400">(optional)</span></label>
+        <textarea class="form-input fb-textarea" id="fbSuggestion" placeholder="Write anything — we're listening..." rows="3"></textarea>
+      </div>
+      <button class="btn-primary" id="fbSubmitBtn" onclick="handleFeedback()" style="margin-top:4px">Submit Feedback</button>
+    </div>
+
+    <!-- Thank you shown after submit -->
+    <div id="fbThankYou" style="display:none; align-items:center; justify-content:center;">
+      <div style="text-align:center; padding:32px 20px;">
+        <div style="width:56px;height:56px;background:rgba(34,197,94,0.12);border:1px solid rgba(34,197,94,0.3);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+        <h3 style="font-size:20px;font-weight:800;margin-bottom:8px;">Thank you for your feedback!</h3>
+        <p style="font-size:14px;color:rgba(255,255,255,0.4);line-height:1.7;max-width:300px;margin:0 auto;">Your response has been recorded. You're helping shape StryK before it launches — that means everything to us.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CONTACT US -->
+<div class="section-wrap reveal" style="padding-top:0;padding-bottom:40px">
+  <div class="contact-card">
+    <div>
+      <p class="section-label">Contact Us</p>
+      <h3 style="font-size:22px;font-weight:800;margin-bottom:8px">Have a question or idea?</h3>
+      <p style="font-size:14px;color:rgba(255,255,255,0.38);line-height:1.7;max-width:380px">Whether you're a brand, creator, or freelancer — we'd love to hear from you directly. No bots, no auto-replies.</p>
+    </div>
+    <div class="contact-right">
+      <div class="contact-info-row">
+        <div class="contact-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+        </div>
+        <div>
+          <div style="font-size:11px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:rgba(255,255,255,0.35);margin-bottom:3px">Email us directly</div>
+          <div style="color:rgba(255,255,255,0.5);font-size:14px;font-weight:500">We'll reply within 24 hours</div>
+        </div>
+      </div>
+      <a href="mailto:hellostryk@gmail.com?subject=StryK Inquiry" class="btn-primary contact-btn">Send us a Message</a>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer class="footer-cta">
+  <div class="footer-inner">
+    <div class="footer-logo"><img src="stryk_logo_tagline__1_.png" alt="StryK"></div>
+    <h2>Don't wait for the launch.<br>Strike early.</h2>
+    <p style="font-size:15px;color:rgba(255,255,255,0.38);margin-bottom:32px">150+ creators already onboarded. Spots are limited for the pre-beta.</p>
+
+    <!-- Footer email → direct mail -->
+    <div class="footer-form" id="footerFormWrap">
+      <input class="form-input" type="email" id="emailInput2" placeholder="Your email address" style="flex:1">
+      <button class="btn-primary" id="submitBtn2" onclick="handleFooterContact()" style="width:auto;padding:13px 20px;white-space:nowrap">Contact Us</button>
+    </div>
+    <div class="success-msg" id="successMsg2" style="max-width:400px;margin:0 auto"></div>
+    <p class="form-note" style="margin-top:8px">We'll reply within 24 hours &nbsp;·&nbsp; No spam ever</p>
+
+    <div class="footer-bottom">
+      <p>2025 StryK. All rights reserved.</p>
+      <p class="built-by">Crafted with passion by <span>Kartar & Raubin</span> — building India's fastest freelancing platform, one strike at a time.</p>
+      <p class="footer-tagline">Strike When You're Free.</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // ── Google Form Config — Early Access ──────────────
+  const FORM_ACTION = 'https://docs.google.com/forms/d/e/1FAIpQLSfBlSZbRTkVqL0ZPZ3VlRacqDYQGl30vnB61DtEQsId-fz00g/formResponse';
+  const F = {
+    name:  'entry.1127954877',
+    phone: 'entry.1283971249',
+    email: 'entry.259271787',
+    role:  'entry.1778134118'
+  };
+
+  // ── Google Form Config — Feedback ───────────────────
+  const FB_FORM_ACTION = 'https://docs.google.com/forms/d/e/1FAIpQLSffcUvGjIkjGF3Dp2TqNlg6s7f35CXVXA3MtuS2riMyKZGuZQ/formResponse';
+  const FB = {
+    heard:       'entry.673687315',
+    role:        'entry.1086249412',
+    frustration: 'entry.24710723',
+    suggestion:  'entry.1721158267'
+  };
+  // ───────────────────────────────────────────────────
+
+  function submitToGoogle(fields, actionUrl) {
+    const f = document.createElement('form');
+    f.method  = 'POST';
+    f.action  = actionUrl;
+    f.target  = 'hidden_iframe';
+    f.style.display = 'none';
+    Object.entries(fields).forEach(([k,v])=>{
+      if(Array.isArray(v)){
+        v.forEach(val=>{
+          const i=document.createElement('input');
+          i.type='hidden'; i.name=k; i.value=val;
+          f.appendChild(i);
+        });
+      } else {
+        const i=document.createElement('input');
+        i.type='hidden'; i.name=k; i.value=v;
+        f.appendChild(i);
+      }
+    });
+    document.body.appendChild(f);
+    f.submit();
+    setTimeout(()=>document.body.removeChild(f), 2000);
+  }
+
+  // Role tabs
+  let currentRole = 'Freelancer';
+  function setRole(btn, role) {
+    document.querySelectorAll('.role-tab').forEach(t=>t.classList.remove('active'));
+    btn.classList.add('active');
+    currentRole = role;
+    document.getElementById('roleDisplay').textContent = role;
+  }
+
+  // Main form
+  function handleSignup() {
+    const name  = document.getElementById('nameInput').value.trim();
+    const phone = document.getElementById('phoneInput').value.trim();
+    const email = document.getElementById('emailInput').value.trim();
+    let ok = true;
+    ['nameInput','phoneInput','emailInput'].forEach(id=>document.getElementById(id).classList.remove('error'));
+    if(!name)  { document.getElementById('nameInput').classList.add('error');  ok=false; }
+    if(!phone||phone.replace(/\D/g,'').length<10) { document.getElementById('phoneInput').classList.add('error'); ok=false; }
+    if(!email||!email.includes('@')) { document.getElementById('emailInput').classList.add('error'); ok=false; }
+    if(!ok){ setTimeout(()=>document.querySelectorAll('.form-input').forEach(i=>i.classList.remove('error')),2000); return; }
+
+    const btn = document.getElementById('submitBtn');
+    btn.textContent='Registering...'; btn.disabled=true;
+
+    submitToGoogle({ [F.name]:name, [F.phone]:phone, [F.email]:email, [F.role]:currentRole }, FORM_ACTION);
+
+    setTimeout(()=>{
+      document.getElementById('signupForm').style.display='none';
+      const msg = document.getElementById('successMsg');
+      msg.style.display='block';
+      msg.textContent=`Registered successfully, ${name}! We'll WhatsApp you before launch. 6 months free — locked in.`;
+      countUp('c1',0,89,1200);
+    }, 900);
+  }
+
+  // Footer → direct mailto
+  function handleFooterContact() {
+    const email = document.getElementById('emailInput2').value.trim();
+    if(!email||!email.includes('@')){ document.getElementById('emailInput2').classList.add('error'); setTimeout(()=>document.getElementById('emailInput2').classList.remove('error'),2000); return; }
+    window.location.href = `mailto:hellostryk@gmail.com?subject=StryK Inquiry&body=Hi Kartar, my email is ${email}. I'd like to know more about StryK.`;
+    const msg=document.getElementById('successMsg2');
+    msg.style.display='block';
+    msg.textContent="Opening your mail app... We'll reply within 24 hours!";
+  }
+
+  // Single select
+  function selectOpt(btn, groupId) {
+    document.querySelectorAll(`#${groupId} .fb-opt`).forEach(b=>b.classList.remove('selected'));
+    btn.classList.add('selected');
+  }
+  // Multi select (frustration q4)
+  function toggleOpt(btn) {
+    btn.classList.toggle('selected');
+  }
+
+  // Feedback submit → Google Form silent
+  function handleFeedback() {
+    const q1 = document.querySelector('#q1 .selected');
+    const q2 = document.querySelector('#q2 .selected');
+    const frustrations = Array.from(document.querySelectorAll('#q4 .selected')).map(b=>b.textContent);
+    const suggestion = document.getElementById('fbSuggestion').value.trim();
+    const fbBtn = document.getElementById('fbSubmitBtn');
+
+    if(!q1||!q2||frustrations.length===0){
+      fbBtn.textContent='Please answer all questions';
+      fbBtn.style.background='rgba(255,80,80,0.8)';
+      setTimeout(()=>{ fbBtn.textContent='Submit Feedback'; fbBtn.style.background=''; }, 2000);
+      return;
+    }
+
+    fbBtn.textContent='Submitting...'; fbBtn.disabled=true;
+
+    submitToGoogle({
+      [FB.heard]:       q1.textContent,
+      [FB.role]:        q2.textContent,
+      [FB.frustration]: frustrations,
+      [FB.suggestion]:  suggestion || '—'
+    }, FB_FORM_ACTION);
+
+    setTimeout(()=>{
+      document.getElementById('feedbackFormWrap').style.display = 'none';
+      const ty = document.getElementById('fbThankYou');
+      ty.style.display = 'flex';
+    }, 900);
+  }
+
+  // Counter
+  function countUp(id,start,end,dur){
+    const el=document.getElementById(id);
+    const step=(end-start)/(dur/16); let cur=start;
+    const t=setInterval(()=>{ cur+=step; if(cur>=end){cur=end;clearInterval(t);} el.textContent=Math.floor(cur); },16);
+  }
+  window.addEventListener('load',()=>{
+    setTimeout(()=>countUp('c1',0,89,1400),400);
+    setTimeout(()=>countUp('c2',0,150,1600),600);
+    setTimeout(()=>countUp('c3',0,10,1000),800);
+  });
+
+  // Scroll reveal
+  const obs=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible');}),{threshold:0.1});
+  document.querySelectorAll('.reveal').forEach(r=>obs.observe(r));
+</script>
+</body>
+</html>
